@@ -1,0 +1,14 @@
+# WhatsApp Notification Requirements
+
+# Twilio SDK for WhatsApp messaging
+twilio>=8.10.0
+
+# Async support (if not already installed)
+aiohttp>=3.9.0
+
+# For scheduling reminders (optional, for production)
+# celery>=5.3.0
+# redis>=5.0.0
+
+# For task scheduling with Google Cloud (optional)
+# google-cloud-tasks>=2.15.0

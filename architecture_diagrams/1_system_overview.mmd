@@ -1,0 +1,38 @@
+graph TB
+    subgraph External["External Services"]
+        WA["WhatsApp User"]
+        TW["Twilio API"]
+        NG["ngrok Tunnel"]
+        DS["DeepSeek R1 API"]
+        GV["Google Vertex AI"]
+        GA["Gemini AI Studio"]
+        SE["Serper / DuckDuckGo"]
+    end
+
+    subgraph Server["Application Server"]
+        FA["FastAPI - api.py"]
+        LG["LangGraph Engine - graph.py"]
+        LU["LLM Utilities - llm_utils.py"]
+    end
+
+    subgraph Data["Data Layer"]
+        PG["PostgreSQL + pgvector"]
+        FS["Local Filesystem - uploads"]
+    end
+
+    WA -->|"Message / Image / Voice"| TW
+    TW -->|"POST /webhook/whatsapp"| NG
+    NG --> FA
+    FA -->|"BackgroundTask"| LG
+    LG --> LU
+    LU --> GV & GA & DS
+    LG --> SE
+    FA --> PG
+    LG --> PG
+    FA --> FS
+    FA -->|"TwiML + Send Message"| TW
+    TW --> WA
+
+    style External fill:#1e293b,stroke:#475569,color:#e2e8f0
+    style Server fill:#0f172a,stroke:#3b82f6,color:#e2e8f0
+    style Data fill:#0f172a,stroke:#10b981,color:#e2e8f0

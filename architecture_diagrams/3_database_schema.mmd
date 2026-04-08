@@ -1,0 +1,78 @@
+erDiagram
+    users {
+        TEXT user_id PK
+        TEXT whatsapp_number UK
+        TEXT first_name
+        INT age
+        TEXT gender
+        INT engagement_score
+        TEXT persona_type
+        BOOL negative_sentiment_flag
+        INT onboarding_step
+    }
+
+    medical_profiles {
+        TEXT profile_id PK
+        TEXT user_id FK
+        TEXT chronic_conditions
+        TEXT allergies
+        BOOL daily_exercise_opt_in
+    }
+
+    medicines_master {
+        TEXT medicine_id PK
+        TEXT brand_name
+        TEXT composition
+        TEXT side_effects
+        TEXT substitutes
+    }
+
+    prescriptions {
+        TEXT prescription_id PK
+        TEXT user_id FK
+        TEXT image_url
+        TEXT extracted_json
+        BOOL upi_payment_status
+    }
+
+    chat_history {
+        TEXT message_id PK
+        TEXT user_id FK
+        TEXT session_id
+        TEXT role
+        TEXT content
+        TEXT media_url
+        INT token_count
+    }
+
+    semantic_memory {
+        TEXT memory_id PK
+        TEXT user_id FK
+        TEXT memory_category
+        TEXT fact_summary
+        VECTOR embedding
+        INT importance_score
+        BOOL is_active
+    }
+
+    aiims_guidelines {
+        TEXT id PK
+        TEXT content
+        JSONB metadata
+        VECTOR embedding
+    }
+
+    medication_schedules {
+        TEXT schedule_id PK
+        TEXT user_id FK
+        TEXT medicine_id FK
+        TEXT dosage
+        INT current_streak
+    }
+
+    users ||--o{ medical_profiles : has
+    users ||--o{ prescriptions : uploads
+    users ||--o{ chat_history : sends
+    users ||--o{ semantic_memory : remembers
+    users ||--o{ medication_schedules : follows
+    medicines_master ||--o{ medication_schedules : scheduled_in

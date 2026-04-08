@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hierarchical Medical Agent</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1a1f35 100%);
+        }
+
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .msg-bubble {
+            animation: slideIn 0.3s ease-out;
+            max-width: 85%;
+            word-wrap: break-word;
+            white-space: pre-wrap;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .node-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            margin: 4px 4px 4px 0;
+        }
+
+        .node-success { background-color: #10b981; color: white; }
+        .node-pending { background-color: #f59e0b; color: white; }
+        .node-error { background-color: #ef4444; color: white; }
+
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.6s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 3px;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+    </style>
+</head>
+<body>
+    <div class="min-h-screen flex flex-col">
+        <!-- Header -->
+        <div class="glass-panel border-b sticky top-0 z-10">
+            <div class="max-w-4xl mx-auto px-4 py-6">
+                <h1 class="text-3xl font-bold mb-2">
+                    <span class="gradient-text">Hierarchical Medical Agent</span>
+                </h1>
+                <p class="text-gray-400 text-sm">Advanced multi-lane clinical reasoning</p>
+            </div>
+        </div>
+
+        <!-- Main Chat Area -->
+        <div class="flex-1 max-w-4xl mx-auto w-full px-4 py-8 flex flex-col">
+            <!-- Chat Messages -->
+            <div id="chatContainer" class="flex-1 overflow-y-auto mb-6 space-y-4 pr-2">
+                <div class="msg-bubble glass-panel p-4 rounded-lg">
+                    <div class="text-sm text-gray-400 mb-2">System</div>
+                    <div class="text-gray-300">
+                        Welcome to the Hierarchical Medical Agent. This system uses three parallel lanes:
+                        <ul class="list-disc list-inside mt-2 space-y-1 text-sm">
+                            <li><strong>Fast Track:</strong> Low-risk queries (~100ms)</li>
+                            <li><strong>Safety Check:</strong> Risk detection</li>
+                            <li><strong>Deep Reasoning:</strong> Complex clinical synthesis</li>
+                        </ul>
+                        <br>Ask a medical question to get started.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Execution Flow Display -->
+            <div id="executionFlow" class="mb-6 p-4 glass-panel rounded-lg hidden">
+                <div class="text-sm font-semibold text-blue-400 mb-2">Execution Flow</div>
+                <div id="nodesList" class="space-y-2"></div>
+            </div>
+
+            <!-- Input Area -->
+            <div class="glass-panel p-4 rounded-lg">
+                <div class="flex gap-3">
+                    <input 
+                        id="queryInput" 
+                        type="text" 
+                        placeholder="Ask a medical question..." 
+                        class="flex-1 bg-slate-700 border border-slate-600 rounded px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:border-blue-500"
+                        autocomplete="off"
+                    />
+                    <button 
+                        id="sendBtn"
+                        onclick="sendQuery()"
+                        class="bg-blue-600 hover:bg-blue-700 px-6 py-3 rounded font-semibold text-white transition-colors"
+                    >
+                        Send
+                    </button>
+                </div>
+                <div class="text-xs text-gray-500 mt-2">
+                    Press Enter to send or click Send button
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const chatContainer = document.getElementById('chatContainer');
+        const queryInput = document.getElementById('queryInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const executionFlow = document.getElementById('executionFlow');
+        const nodesList = document.getElementById('nodesList');
+
+        // Auto-scroll to bottom
+        function scrollToBottom() {
+            setTimeout(() => {
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+            }, 0);
+        }
+
+        // Add message to chat
+        function addMessage(role, content, isRaw = false) {
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `msg-bubble glass-panel p-4 rounded-lg ${
+                role === 'user' ? 'ml-auto bg-blue-600/20 border-blue-500/50 max-w-md' : ''
+            }`;
+            
+            const roleDiv = document.createElement('div');
+            roleDiv.className = 'text-xs font-semibold mb-2 ' + (role === 'user' ? 'text-blue-400' : 'text-gray-400');
+            roleDiv.textContent = role === 'user' ? 'You' : 'Agent';
+            msgDiv.appendChild(roleDiv);
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'text-gray-300 text-sm';
+            
+            if (isRaw) {
+                contentDiv.innerHTML = content;
+            } else {
+                contentDiv.textContent = content;
+            }
+            msgDiv.appendChild(contentDiv);
+            
+            chatContainer.appendChild(msgDiv);
+            scrollToBottom();
+        }
+
+        let ws = null;
+        let isWaitingForInterview = false;
+
+        function connectWebSocket() {
+            if (ws && ws.readyState === WebSocket.OPEN) return;
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            ws = new WebSocket(`${protocol}//${window.location.host}/api/chat/stream`);
+            
+            ws.onmessage = function(event) {
+                const message = JSON.parse(event.data);
+                
+                if (message.type === 'start') {
+                    // Optional: show processing indicator
+                } else if (message.type === 'node_complete') {
+                    const node = message.node;
+                    const data = message.data;
+                    
+                    const badge = document.createElement('div');
+                    badge.className = 'node-badge node-success';
+                    badge.textContent = `Done: ${node}`;
+                    nodesList.appendChild(badge);
+
+                    if (data.lane && !document.body.innerHTML.includes(`Lane: ${data.lane}`)) {
+                        const laneDiv = document.createElement('div');
+                        laneDiv.className = 'node-badge node-pending';
+                        laneDiv.textContent = `Lane: ${data.lane}`;
+                        nodesList.appendChild(laneDiv);
+                    }
+                } else if (message.type === 'chunk') {
+                    // It's a response chunk
+                    const resultText = message.content;
+                    addMessage('agent', resultText);
+                    
+                    // Check if it's an interview question that needs an answer
+                    if (resultText.includes("Please reply to continue")) {
+                        isWaitingForInterview = true;
+                    }
+                    
+                    sendBtn.disabled = false;
+                    queryInput.focus();
+                } else if (message.type === 'log') {
+                    // Optional: handle logs in the UI (skip for now to keep chat clean, or add to a debug panel)
+                } else if (message.type === 'complete' || message.type === 'done') {
+                    sendBtn.disabled = false;
+                    queryInput.focus();
+                } else if (message.type === 'error') {
+                    addMessage('system', `Error: ${message.content || message.message}`);
+                    sendBtn.disabled = false;
+                    queryInput.focus();
+                }
+            };
+
+            ws.onerror = function() {
+                addMessage('system', 'WebSocket connection error. Retrying...');
+                sendBtn.disabled = false;
+            };
+
+            ws.onclose = function() {
+                setTimeout(connectWebSocket, 2000);
+            };
+        }
+
+        // Initialize connection
+        connectWebSocket();
+
+        // Send query
+        async function sendQuery() {
+            const query = queryInput.value.trim();
+            if (!query) return;
+
+            if (!ws || ws.readyState !== WebSocket.OPEN) {
+                connectWebSocket();
+            }
+
+            // Clear and disable input
+            queryInput.value = '';
+            sendBtn.disabled = true;
+
+            // Add user message
+            addMessage('user', query);
+
+            // If we are answering the Deep Reasoner's cross-question
+            if (isWaitingForInterview) {
+                // Send as normal query, the test_api handles history directly if needed,
+                // but wait, test_api.py expects a standard { message: query } payload.
+                // Let's just send it as a normal message for now.
+                ws.send(JSON.stringify({ message: query }));
+                isWaitingForInterview = false;
+                return;
+            }
+
+            // Fresh query
+            executionFlow.classList.remove('hidden');
+            nodesList.innerHTML = '';
+
+            try {
+                ws.send(JSON.stringify({ message: query }));
+            } catch (error) {
+                console.error('Error:', error);
+                addMessage('system', `System Error: ${error.message}`);
+                sendBtn.disabled = false;
+            }
+        }
+
+        // Allow Enter key
+        queryInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && !sendBtn.disabled) {
+                sendQuery();
+            }
+        });
+
+        // Focus on load
+        queryInput.focus();
+    </script>
+</body>
+</html>

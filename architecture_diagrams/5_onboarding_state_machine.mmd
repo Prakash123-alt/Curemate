@@ -1,0 +1,14 @@
+stateDiagram-v2
+    [*] --> Step1_Welcome: New User
+
+    Step1_Welcome: Step 1 - Warm Welcome and Disclaimer
+    Step2_Name: Step 2 - Collect First Name
+    Step3_Demographics: Step 3 - Age Gender and Persona Fork
+    Step4_MedHistory: Step 4 - Medical History
+    Step5_LangGraph: Step 5 - LangGraph Pipeline
+
+    Step1_Welcome --> Step2_Name: User replies anything
+    Step2_Name --> Step3_Demographics: Name extracted
+    Step3_Demographics --> Step4_MedHistory: Persona set Coach or Companion
+    Step4_MedHistory --> Step5_LangGraph: History acknowledged
+    Step5_LangGraph --> [*]: Final message sent

@@ -1,0 +1,29 @@
+graph LR
+    subgraph LLMs["LLM Routing Strategy"]
+        GF["Gemini Flash"]
+        DR["DeepSeek R1"]
+        GL["Gemini Live API"]
+        VE["Vertex AI Embeddings"]
+    end
+
+    GF -->|OCR Extraction| N1["Prescription to Pydantic"]
+    GF -->|Clinical Router| N2["is_clinical_query"]
+    GF -->|Hallucination Grader| N3["PASS or FAIL"]
+    GF -->|Persona Formatter| N4["WhatsApp Message"]
+    GF -->|Reflexion Check| N5["Safety Sentinel"]
+    GF -->|Food Vision| N6["Nutritionist"]
+    GF -->|Escalation Check| N7["Emergency Triage"]
+    GF -->|Memory Extractor| N8["Fact Extraction"]
+    GF -->|Audio Transcription| N9["Voice to Text"]
+
+    DR -->|Chain-of-Thought| N10["Clinical Assessment JSON"]
+
+    GL -->|Text-to-Speech| N11["OGG Opus Voice Note"]
+
+    VE -->|RAG Embeddings| N12["AIIMS pgvector Search"]
+    VE -->|Memory Embeddings| N13["Semantic Memory Store"]
+
+    style GF fill:#4285f4,stroke:#1a73e8,color:#fff
+    style DR fill:#7c3aed,stroke:#5b21b6,color:#fff
+    style GL fill:#ea4335,stroke:#c5221f,color:#fff
+    style VE fill:#34a853,stroke:#1e8e3e,color:#fff

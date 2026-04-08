@@ -1,0 +1,89 @@
+graph TB
+    subgraph Input["Input Layer"]
+        WA["WhatsApp User"]
+        TW["Twilio Webhook"]
+        FA["FastAPI Server
+Cloud Run"]
+    end
+
+    subgraph Routing["Smart Routing"]
+        ONBOARD{"Onboarded?"}
+        OB["Onboarding Flow
+Step 1-4"]
+        ROUTE{"Input Type?"}
+    end
+
+    subgraph L1["L1 Fast Path ~2s"]
+        FAST["Fast Respond Node
+Single Gemini Call
+Classify + Generate"]
+    end
+
+    subgraph L2["L2 Standard Path ~5s"]
+        CTX_F["DB Context Snapshot"]
+        PER_L2["Persona Node"]
+    end
+
+    subgraph L3["L3 Deep Clinical Path ~15-20s"]
+        direction LR
+        OCR_NODE["OCR + Verify
+Gemini Logprobs"]
+        PARALLEL_A["Context Retrieval
+PostgreSQL JOIN"]
+        PARALLEL_B["AIIMS RAG
+pgvector"]
+        MERGE_NODE["Merge Context"]
+        GEMINI_THINK["Gemini 2.5 Flash
+Thinking Mode
+Clinical Reasoning"]
+        PER_L3["Persona Node
+Self-check inline"]
+    end
+
+    subgraph Output["Output Layer"]
+        TTS["TTS Engine
+Gemini Audio"]
+        SEND_MSG["Twilio Send
+Text + Voice"]
+        MEM["Memory Manager
+pgvector semantic store"]
+    end
+
+    subgraph Data["Data Layer"]
+        PG[("Cloud SQL
+PostgreSQL + pgvector")]
+        FS[("File Storage
+Uploads")]
+    end
+
+    WA --> TW --> FA
+    FA --> ONBOARD
+    ONBOARD -->|"No"| OB --> PG
+    ONBOARD -->|"Yes"| ROUTE
+
+    ROUTE -->|"Text L1"| FAST --> TTS
+    ROUTE -->|"Text L2"| CTX_F --> PER_L2 --> TTS
+    ROUTE -->|"Text L3"| PARALLEL_A & PARALLEL_B
+    ROUTE -->|"Prescription Image"| OCR_NODE --> PARALLEL_A
+    PARALLEL_A & PARALLEL_B --> MERGE_NODE --> GEMINI_THINK --> PER_L3 --> TTS
+
+    TTS --> SEND_MSG --> WA
+    SEND_MSG --> MEM --> PG
+    CTX_F --- PG
+    PARALLEL_A --- PG
+    PARALLEL_B --- PG
+    FA --- FS
+
+    style Input fill:#0f172a,stroke:#3b82f6,color:#e2e8f0
+    style Routing fill:#0f172a,stroke:#f97316,color:#e2e8f0
+    style L1 fill:#052e16,stroke:#22c55e,color:#e2e8f0
+    style L2 fill:#0c2a5e,stroke:#60a5fa,color:#e2e8f0
+    style L3 fill:#1e1b4b,stroke:#a78bfa,color:#e2e8f0
+    style Output fill:#1a1a2e,stroke:#f59e0b,color:#e2e8f0
+    style Data fill:#111827,stroke:#fbbf24,color:#e2e8f0
+    style FAST fill:#16a34a,stroke:#15803d,color:#fff
+    style OCR_NODE fill:#3b82f6,stroke:#1d4ed8,color:#fff
+    style GEMINI_THINK fill:#7c3aed,stroke:#6d28d9,color:#fff
+    style MERGE_NODE fill:#0284c7,stroke:#0369a1,color:#fff
+    style TTS fill:#d97706,stroke:#b45309,color:#fff
+    style MEM fill:#4b5563,stroke:#374151,color:#fff

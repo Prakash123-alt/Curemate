@@ -1,0 +1,90 @@
+graph TD
+    START((START))
+
+    START -->|"route_start"| R{"Input Type?"}
+    R -->|"food image"| NUT["nutritionist
+Gemini Vision"]
+    R -->|"prescription image"| OCR["ocr_extraction
+Gemini 2.5 Flash + Logprobs"]
+    R -->|"text message"| TRI["smart_triage
+Gemini 2.5 Flash"]
+
+    OCR --> VER["verification
+Fuzzy Match + Serper"]
+    VER --> PARALLEL_JOIN
+
+    TRI -->|"route_after_triage"| TRI_R{"Triage Level?"}
+
+    TRI_R -->|"L1 Casual ~2s
+(Hi, Thanks, Greetings)"| FAST["fast_respond_node
+SINGLE Gemini Call
+Classify + Generate Response
+in ONE prompt"]
+    TRI_R -->|"L2 Simple ~5s
+(My allergies, My meds)"| CTX_F["context_retrieval_fast
+DB Snapshot Only"]
+    TRI_R -->|"L3 Complex ~15-20s
+(Symptoms, Drug queries)"| PARALLEL_START(("parallel
+fork"))
+    TRI_R -->|"Emergency"| HITL["human_in_the_loop
+Emergency Escalation"]
+
+    CTX_F --> PER
+
+    PARALLEL_START -->|"branch A"| CTX["context_retrieval
+Patient Snapshot
++ Long-Term Memory"]
+    PARALLEL_START -->|"branch B"| RAG["aiims_rag
+pgvector Cosine Search"]
+    PARALLEL_JOIN -->|"branch A"| CTX
+    PARALLEL_JOIN --> RAG
+
+    CTX --> MERGE["merge_context_node
+Wait for both branches
+Assemble full context"]
+    RAG --> MERGE
+
+    MERGE --> REA["reasoning
+Gemini 2.5 Flash
+Thinking Mode
+replaces DeepSeek-R1"]
+
+    REA --> PER
+
+    NUT --> PER
+
+    FAST -->|"skip persona + reflexion"| TTS_ASYNC
+    PER["persona
+Sister Nani
+Gemini 2.5 Flash
+Self-check INLINE"] --> TTS_ASYNC
+
+    TTS_ASYNC["TTS Engine
+Gemini Audio OGG
+async background"] --> SEND["Twilio Send
+Text + Voice"]
+    SEND --> MEM["Memory Manager
+Async Background"]
+    SEND --> END_NODE((END))
+
+    style START fill:#22c55e,stroke:#166534,color:#fff
+    style END_NODE fill:#ef4444,stroke:#991b1b,color:#fff
+    style R fill:#6366f1,stroke:#4338ca,color:#fff
+    style TRI_R fill:#6366f1,stroke:#4338ca,color:#fff
+    style FAST fill:#16a34a,stroke:#15803d,color:#fff
+    style OCR fill:#3b82f6,stroke:#1d4ed8,color:#fff
+    style VER fill:#3b82f6,stroke:#1d4ed8,color:#fff
+    style NUT fill:#22c55e,stroke:#15803d,color:#fff
+    style TRI fill:#f97316,stroke:#c2410c,color:#fff
+    style CTX fill:#06b6d4,stroke:#0e7490,color:#fff
+    style CTX_F fill:#0891b2,stroke:#0e7490,color:#fff
+    style RAG fill:#06b6d4,stroke:#0e7490,color:#fff
+    style MERGE fill:#0284c7,stroke:#0369a1,color:#fff
+    style REA fill:#a855f7,stroke:#7e22ce,color:#fff
+    style PER fill:#ec4899,stroke:#be185d,color:#fff
+    style TTS_ASYNC fill:#f59e0b,stroke:#d97706,color:#fff
+    style SEND fill:#10b981,stroke:#059669,color:#fff
+    style MEM fill:#64748b,stroke:#475569,color:#fff
+    style HITL fill:#dc2626,stroke:#991b1b,color:#fff
+    style PARALLEL_START fill:#7c3aed,stroke:#6d28d9,color:#fff
+    style PARALLEL_JOIN fill:#7c3aed,stroke:#6d28d9,color:#fff

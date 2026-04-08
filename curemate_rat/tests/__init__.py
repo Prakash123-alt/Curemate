@@ -1,0 +1,1 @@
+"""CureMate RAT — test suite."""

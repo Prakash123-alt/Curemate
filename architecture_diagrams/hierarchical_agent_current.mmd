@@ -1,0 +1,115 @@
+%%{init: {'theme': 'base', 'themeVariables': {'fontSize': '16px', 'fontFamily': 'Arial', 'lineHeight': '1.4'}}}%%
+flowchart TD
+
+    START(["🚀 START"])
+    END_NODE(["🏁 END"])
+
+    %% ── Fast Pipeline ────────────────────────────────────────────────────────
+    subgraph FAST["⚡  FAST PIPELINE"]
+        direction LR
+        RR["risk_router\nLane Classification"]
+        PL["planner\nQuery Classification"]
+        HY["hybrid_search\nWeb + Medical"]
+        WW["wellness_worker\nPersonalized Tips"]
+        JS["join_searches"]
+        DI["distiller\nResearch Brief"]
+        FB["final_barrier\nRoute to Synthesizer"]
+    end
+
+    %% ── Synthesis ────────────────────────────────────────────────────────────
+    subgraph SYNTH["🔬  SYNTHESIS"]
+        direction LR
+        SF["synthesizer_fast\n~800ms response"]
+        SD["synthesizer_deep\nFull clinical context"]
+        QM["quality_monitor\nAssess response quality"]
+    end
+
+    %% ── Deep Reasoning ───────────────────────────────────────────────────────
+    subgraph DEEP["🧬  DEEP REASONING"]
+        direction TB
+        TR["triage\nClinical Scoring\n5 Dimensions × 0-2"]
+        IV["interview\nInternet Grounding\nFollow-up Q max 3 turns"]
+        USER(["👤 Patient Answer"])
+        DX["diagnosis\nGoogle Search Grounding\nChain-of-Thought Thinking"]
+    end
+
+    %% ── Memory & Monitoring ──────────────────────────────────────────────────
+    subgraph MEM["💾  MEMORY & MONITORING"]
+        direction LR
+        PM["proactive_monitor\nHealth Alerts"]
+        ME["memory_extractor\nUpdate Patient Profile"]
+        SC["state_cleaner"]
+    end
+
+    %% ── External Services ────────────────────────────────────────────────────
+    MB[("📂 Memory Bank\nLong-Term Patient Profile")]
+    CK[("🗄️ SQLite\nCheckpointer")]
+    GS[("🌐 Google Search\nGrounding API")]
+    CS[("🔍 Web Search\nCustom + DuckDuckGo")]
+
+    %% ═══════════════════════════════════════════════════════════════════════
+    %% MAIN FLOW
+    %% ═══════════════════════════════════════════════════════════════════════
+
+    START -->|"parallel"| RR & PL
+
+    RR --> FB
+    PL -->|"greeting / non-medical"| FB
+    PL -->|"wellness"| WW
+    PL -->|"medical"| HY
+    HY & WW --> JS
+    JS -->|"has results"| DI
+    JS -->|"no results"| FB
+    DI --> FB
+
+    FB -->|"fast track"| SF
+    FB -->|"deep track"| SD
+    FB -->|"non-medical"| END_NODE
+
+    SF & SD --> QM
+
+    QM -->|"simple"| ME
+    QM -->|"sufficient"| PM
+    QM -->|"needs deep reasoning"| TR
+
+    TR -->|"READY"| DX
+    TR -->|"NEEDS INTERVIEW"| IV
+    IV -->|"interrupt ⏸"| USER
+    USER -->|"resume ▶"| IV
+    IV -->|"complete / max turns"| DX
+    IV -->|"loop"| IV
+
+    DX --> PM
+    PM --> ME
+    ME -->|"cleanup"| SC
+    ME -->|"done"| END_NODE
+    SC --> END_NODE
+
+    %% ═══════════════════════════════════════════════════════════════════════
+    %% EXTERNAL CONNECTIONS (dashed)
+    %% ═══════════════════════════════════════════════════════════════════════
+
+    HY & WW -.->|"search"| CS
+    IV & DX -.->|"grounding"| GS
+    PL & ME -.->|"profile"| MB
+    CK -.->|"persist"| RR
+
+    %% ═══════════════════════════════════════════════════════════════════════
+    %% STYLES
+    %% ═══════════════════════════════════════════════════════════════════════
+
+    classDef fast fill:#dbeafe,stroke:#3b82f6,color:#1e3a8a
+    classDef synth fill:#dcfce7,stroke:#22c55e,color:#14532d
+    classDef deep fill:#fef9c3,stroke:#eab308,color:#713f12
+    classDef mem fill:#f3e8ff,stroke:#a855f7,color:#3b0764
+    classDef mon fill:#fce7f3,stroke:#ec4899,color:#831843
+    classDef ext fill:#f1f5f9,stroke:#94a3b8,color:#475569
+    classDef cap fill:#0f172a,stroke:#0f172a,color:#f8fafc
+
+    class RR,PL,HY,WW,JS,DI,FB fast
+    class SF,SD,QM synth
+    class TR,IV,DX,USER deep
+    class ME,SC mem
+    class PM mon
+    class MB,CK,GS,CS ext
+    class START,END_NODE cap

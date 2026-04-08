@@ -1,0 +1,18 @@
+# Medical AI Agent - Requirements for Data Processing
+# Install these dependencies for downloading and processing medical data
+
+# Core dependencies (already in requirements_rag.txt)
+# langchain-google-vertexai
+# langchain-community
+# langchain-text-splitters
+# langchain-google-cloud-sql-pg
+# pypdf
+
+# Additional dependencies for data downloading and processing
+requests>=2.31.0  # For downloading PDFs from URLs
+tqdm>=4.66.0  # Progress bars for downloads
+kaggle>=1.6.0  # For downloading Kaggle datasets (requires API token)
+beautifulsoup4>=4.12.0  # For web scraping if needed
+lxml>=5.1.0  # XML/HTML parser for BeautifulSoup
+pandas>=2.1.0  # For processing pharmaceutical CSV datasets
+openpyxl>=3.1.0  # For Excel file support

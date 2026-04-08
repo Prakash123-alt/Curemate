@@ -1,0 +1,54 @@
+graph LR
+    subgraph BEFORE["BEFORE - Current Sequential Pipeline"]
+        direction TB
+        B1["Triage
+Gemini Structured
+~4s"]
+        B2["Persona
+Gemini Flash
+~4s"]
+        B3["Reflexion
+Gemini Flash
+~3s"]
+        B4["TTS Audio
+Gemini
+~1s"]
+        B1 --> B2 --> B3 --> B4
+        B_TOTAL["TOTAL L1: ~11s
+L3: 2-5 minutes"]
+    end
+
+    subgraph AFTER["AFTER - Optimized Parallel Pipeline"]
+        direction TB
+        A1["Fast Respond Node
+Single Gemini
+Classify + Reply
+~2s"]
+        A2["DB Snapshot
+~1s"]
+        A3_P["Context Retrieval
+~5s PARALLEL"]
+        A3_R["AIIMS RAG
+~5s PARALLEL"]
+        A4["Gemini Thinking
+~8s"]
+        A_TOTAL["L1: ~2-3s
+L2: ~5-7s
+L3: ~15-20s"]
+    end
+
+    BEFORE -.->|"Optimization"| AFTER
+
+    style BEFORE fill:#1a0000,stroke:#ef4444,color:#fff
+    style AFTER fill:#001a00,stroke:#22c55e,color:#fff
+    style B1 fill:#7f1d1d,stroke:#ef4444,color:#fff
+    style B2 fill:#7f1d1d,stroke:#ef4444,color:#fff
+    style B3 fill:#7f1d1d,stroke:#ef4444,color:#fff
+    style B4 fill:#7f1d1d,stroke:#ef4444,color:#fff
+    style B_TOTAL fill:#111,stroke:#ef4444,color:#fca5a5
+    style A1 fill:#14532d,stroke:#22c55e,color:#fff
+    style A2 fill:#14532d,stroke:#22c55e,color:#fff
+    style A3_P fill:#1e3a5f,stroke:#3b82f6,color:#fff
+    style A3_R fill:#1e3a5f,stroke:#3b82f6,color:#fff
+    style A4 fill:#2d1b69,stroke:#a855f7,color:#fff
+    style A_TOTAL fill:#111,stroke:#22c55e,color:#86efac

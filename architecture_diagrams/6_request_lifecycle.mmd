@@ -1,0 +1,39 @@
+sequenceDiagram
+    participant U as User WhatsApp
+    participant T as Twilio
+    participant F as FastAPI
+    participant O as Onboarding SM
+    participant S as Sentiment Analyzer
+    participant G as LangGraph Pipeline
+    participant DB as PostgreSQL
+    participant TTS as Gemini Live TTS
+    participant M as Memory Manager
+
+    U->>T: Send message or image or voice
+    T->>F: POST /webhook/whatsapp
+    F->>F: Parse media and download
+    F->>F: Transcribe voice if audio
+    F-->>T: 200 OK TwiML empty response
+
+    rect rgb(30, 41, 59)
+        Note over F,M: Background Task
+        F->>O: Check onboarding_step
+        alt Step 1-4
+            O->>F: Reply onboarding message
+            F->>T: send_whatsapp_message
+        else Step 5+
+            F->>S: Analyze sentiment
+            S->>DB: Update negative_sentiment_flag
+            F->>DB: get_chat_history
+            F->>G: graph.invoke initial_state
+            G->>G: Route Process Reason Format
+            G-->>F: final_state with final_message
+            F->>TTS: generate_audio_tts
+            TTS-->>F: OGG Opus audio file
+            F->>DB: log_message assistant
+            F->>T: send_whatsapp_message text and audio
+            F->>M: extract_and_store_memories
+            M->>DB: INSERT semantic_memory
+        end
+    end
+    T->>U: Deliver response
